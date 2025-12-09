@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${property.title} + ' - Жалдау агенттігі'">Объект мәліметтері</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <h1>🏠 Жалдау агенттігі</h1>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="/">Басты бет</a></li>
+                    <li><a href="/search?type=APARTMENT">Пәтерлер</a></li>
+                    <li><a href="/search?type=HOUSE">Үйлер</a></li>
+                    <li><a href="/search?type=OFFICE">Кеңселер</a></li>
+                    <li><a href="/search?type=COMMERCIAL">Коммерция</a></li>
+                    <li sec:authorize="!isAuthenticated()"><a href="/register">Тіркелу</a></li>
+                    <li sec:authorize="!isAuthenticated()"><a href="/login">Кіру</a></li>
+                    <li sec:authorize="isAuthenticated()"><a href="/my-properties">Менің хабарландыруларым</a></li>
+                    <li sec:authorize="hasRole('ADMIN')"><a href="/admin">Әкімші панелі</a></li>
+                    <li sec:authorize="isAuthenticated()">
+                        <form th:action="@{/logout}" method="post" style="display: inline;">
+                            <button type="submit" class="btn-link">Шығу</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container" th:if="${property != null}">
+            <a href="/" class="back-link">← Тізімге оралу</a>
+            
+            <div class="property-detail">
+                <div class="property-detail-image">
+                    <img th:src="${property.imageUrl}" th:alt="${property.title}">
+                </div>
+                
+                <div class="property-detail-info">
+                    <span class="property-type" th:text="${property.type.displayName}"></span>
+                    <h1 th:text="${property.title}"></h1>
+                    <p class="property-address" th:text="${property.address}"></p>
+                    
+                    <div class="property-specs">
+                        <div class="spec-item">
+                            <strong>Бөлмелер:</strong>
+                            <span th:text="${property.rooms}"></span>
+                        </div>
+                        <div class="spec-item">
+                            <strong>Ауданы:</strong>
+                            <span th:text="${property.area + ' м²'}"></span>
+                        </div>
+                        <div class="spec-item">
+                            <strong>Түрі:</strong>
+                            <span th:text="${property.type.displayName}"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="property-price-large">
+                        <span th:text="${#numbers.formatDecimal(property.price, 0, 'COMMA', 0, 'POINT')}"></span> ₸/ай
+                    </div>
+                    
+                    <div class="property-description">
+                        <h2>Сипаттама</h2>
+                        <p th:text="${property.description}"></p>
+                    </div>
+                    
+                    <div class="contact-section">
+                        <h2>Бізбен байланысыңыз</h2>
+                        <p>Қосымша ақпарат алу және объектіні көру үшін бізбен байланысыңыз:</p>
+                        <div class="contact-info">
+                            <p>📞 Телефон: +7 (999) 123-45-67</p>
+                            <p>✉️ Email: info@rental-agency.kz</p>
+                        </div>
+                        <button class="btn-primary btn-large">Байланысу</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Жалдау агенттігі. Барлық құқықтар қорғалған.</p>
+        </div>
+    </footer>
+</body>
+</html>

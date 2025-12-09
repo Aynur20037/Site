@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Менің хабарландыруларым - Жалдау агенттігі</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <h1>🏠 Жалдау агенттігі</h1>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="/">Басты бет</a></li>
+                    <li><a href="/my-properties">Менің хабарландыруларым</a></li>
+                    <li><a href="/my-properties/add">Хабарландыру қосу</a></li>
+                    <li sec:authorize="hasRole('ADMIN')"><a href="/admin">Әкімші панелі</a></li>
+                    <li>
+                        <form th:action="@{/logout}" method="post" style="display: inline;">
+                            <button type="submit" class="btn-link">Шығу</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2>Менің хабарландыруларым</h2>
+                <a href="/my-properties/add" class="btn-primary">Жаңа хабарландыру қосу</a>
+            </div>
+            <div th:if="${param.success}" class="success-message">
+                Хабарландыру сәтті қосылды!
+            </div>
+            <div class="properties-grid" th:if="${properties != null and !properties.isEmpty()}">
+                <div class="property-card" th:each="property : ${properties}">
+                    <div class="property-image">
+                        <img th:src="${property.imageUrl}" th:alt="${property.title}">
+                    </div>
+                    <div class="property-info">
+                        <span class="property-type" th:text="${property.type.displayName}"></span>
+                        <h3 th:text="${property.title}"></h3>
+                        <p class="property-address" th:text="${property.address}"></p>
+                        <div class="property-details">
+                            <span>🏠 <span th:text="${property.rooms}"></span> бөл.</span>
+                            <span>📐 <span th:text="${property.area}"></span> м²</span>
+                        </div>
+                        <div class="property-price">
+                            <span th:text="${#numbers.formatDecimal(property.price, 0, 'COMMA', 0, 'POINT')}"></span> ₸/ай
+                        </div>
+                        <a th:href="@{/property/{id}(id=${property.id})}" class="btn-primary">Толығырақ</a>
+                    </div>
+                </div>
+            </div>
+            <div class="no-results" th:if="${properties == null or properties.isEmpty()}">
+                <p>Сізде әлі хабарландырулар жоқ. <a href="/my-properties/add">Бірінші хабарландыруды қосыңыз</a></p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Жалдау агенттігі. Барлық құқықтар қорғалған.</p>
+        </div>
+    </footer>
+</body>
+</html>
+

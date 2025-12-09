@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Іздеу - Жалдау агенттігі</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <h1>🏠 Жалдау агенттігі</h1>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="/">Басты бет</a></li>
+                    <li><a href="/search?type=APARTMENT">Пәтерлер</a></li>
+                    <li><a href="/search?type=HOUSE">Үйлер</a></li>
+                    <li><a href="/search?type=OFFICE">Кеңселер</a></li>
+                    <li><a href="/search?type=COMMERCIAL">Коммерция</a></li>
+                    <li sec:authorize="!isAuthenticated()"><a href="/register">Тіркелу</a></li>
+                    <li sec:authorize="!isAuthenticated()"><a href="/login">Кіру</a></li>
+                    <li sec:authorize="isAuthenticated()"><a href="/my-properties">Менің хабарландыруларым</a></li>
+                    <li sec:authorize="hasRole('ADMIN')"><a href="/admin">Әкімші панелі</a></li>
+                    <li sec:authorize="isAuthenticated()">
+                        <form th:action="@{/logout}" method="post" style="display: inline;">
+                            <button type="submit" class="btn-link">Шығу</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="search-section">
+            <div class="container">
+                <h2>Жылжымайтын мүлікті іздеу</h2>
+                <form action="/search" method="get" class="search-form">
+                    <input type="text" name="q" th:value="${searchQuery}" placeholder="Мекен-жай, сипаттама бойынша іздеу..." class="search-input">
+                    <button type="submit" class="search-btn">Іздеу</button>
+                </form>
+                
+                <div class="filter-buttons">
+                    <a href="/search?type=APARTMENT" class="filter-btn" th:classappend="${selectedType != null and selectedType.name() == 'APARTMENT'} ? 'active'">Пәтерлер</a>
+                    <a href="/search?type=HOUSE" class="filter-btn" th:classappend="${selectedType != null and selectedType.name() == 'HOUSE'} ? 'active'">Үйлер</a>
+                    <a href="/search?type=OFFICE" class="filter-btn" th:classappend="${selectedType != null and selectedType.name() == 'OFFICE'} ? 'active'">Кеңселер</a>
+                    <a href="/search?type=COMMERCIAL" class="filter-btn" th:classappend="${selectedType != null and selectedType.name() == 'COMMERCIAL'} ? 'active'">Коммерция</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="properties-section">
+            <div class="container">
+                <h2 class="section-title" th:if="${searchQuery != null}">
+                    Іздеу нәтижелері: "<span th:text="${searchQuery}"></span>"
+                </h2>
+                <h2 class="section-title" th:if="${selectedType != null}">
+                    <span th:text="${selectedType.displayName}"></span>
+                </h2>
+                <div class="properties-grid" th:if="${properties != null and !properties.isEmpty()}">
+                    <div class="property-card" th:each="property : ${properties}">
+                        <div class="property-image">
+                            <img th:src="${property.imageUrl}" th:alt="${property.title}">
+                        </div>
+                        <div class="property-info">
+                            <span class="property-type" th:text="${property.type.displayName}"></span>
+                            <h3 th:text="${property.title}"></h3>
+                            <p class="property-address" th:text="${property.address}"></p>
+                            <div class="property-details">
+                                <span>🏠 <span th:text="${property.rooms}"></span> бөл.</span>
+                                <span>📐 <span th:text="${property.area}"></span> м²</span>
+                            </div>
+                            <div class="property-price">
+                                <span th:text="${#numbers.formatDecimal(property.price, 0, 'COMMA', 0, 'POINT')}"></span> ₸/ай
+                            </div>
+                            <a th:href="@{/property/{id}(id=${property.id})}" class="btn-primary">Толығырақ</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="no-results" th:if="${properties == null or properties.isEmpty()}">
+                    <p>Объектілер табылмады. Іздеу параметрлерін өзгертіп көріңіз.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Жалдау агенттігі. Барлық құқықтар қорғалған.</p>
+        </div>
+    </footer>
+</body>
+</html>

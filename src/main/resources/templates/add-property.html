@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Жаңа хабарландыру қосу - Жалдау агенттігі</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <h1>🏠 Жалдау агенттігі</h1>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="/">Басты бет</a></li>
+                    <li><a href="/my-properties">Менің хабарландыруларым</a></li>
+                    <li><a href="/my-properties/add">Хабарландыру қосу</a></li>
+                    <li sec:authorize="hasRole('ADMIN')"><a href="/admin">Әкімші панелі</a></li>
+                    <li>
+                        <form th:action="@{/logout}" method="post" style="display: inline;">
+                            <button type="submit" class="btn-link">Шығу</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container">
+            <h2>Жаңа хабарландыру қосу</h2>
+            <div th:if="${error}" class="error-message" th:text="${error}"></div>
+            <form th:action="@{/my-properties/add}" method="post" enctype="multipart/form-data" class="property-form">
+                <div class="form-group">
+                    <label for="title">Тақырып *:</label>
+                    <input type="text" id="title" name="title" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="description">Сипаттама *:</label>
+                    <textarea id="description" name="description" rows="5" required class="form-input"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="address">Мекен-жай *:</label>
+                    <input type="text" id="address" name="address" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="type">Түрі *:</label>
+                    <select id="type" name="type" required class="form-input">
+                        <option th:each="pt : ${propertyTypes}" th:value="${pt.name()}" th:text="${pt.displayName}"></option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="price">Бағасы (₸/ай) *:</label>
+                        <input type="number" id="price" name="price" step="0.01" min="0" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="rooms">Бөлмелер саны *:</label>
+                        <input type="number" id="rooms" name="rooms" min="0" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="area">Ауданы (м²) *:</label>
+                        <input type="number" id="area" name="area" step="0.1" min="0" required class="form-input">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="imageFile">Сурет файлы (PNG, JPG, JPEG):</label>
+                    <input type="file" id="imageFile" name="imageFile" accept="image/png,image/jpeg,image/jpg" class="form-input">
+                    <small style="color: var(--text-light); font-size: 0.9rem;">Қолдау көрсетілетін форматтар: PNG, JPG, JPEG</small>
+                </div>
+                <div class="form-group">
+                    <label for="imageUrl">Немесе сурет URL:</label>
+                    <input type="url" id="imageUrl" name="imageUrl" class="form-input" placeholder="https://example.com/image.jpg">
+                    <small style="color: var(--text-light); font-size: 0.9rem;">Егер файл жүктемесе, URL енгізуге болады</small>
+                </div>
+                <button type="submit" class="btn-primary">Хабарландыруды қосу</button>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Жалдау агенттігі. Барлық құқықтар қорғалған.</p>
+        </div>
+    </footer>
+</body>
+</html>
+

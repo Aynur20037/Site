@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Әкімші панелі - Жалдау агенттігі</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <h1>🏠 Жалдау агенттігі</h1>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="/">Басты бет</a></li>
+                    <li><a href="/my-properties">Менің хабарландыруларым</a></li>
+                    <li><a href="/admin">Әкімші панелі</a></li>
+                    <li>
+                        <form th:action="@{/logout}" method="post" style="display: inline;">
+                            <button type="submit" class="btn-link">Шығу</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container">
+            <h2>Әкімші панелі - Тіркелген пайдаланушылар</h2>
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Пайдаланушы аты</th>
+                            <th>Email</th>
+                            <th>Аты-жөні</th>
+                            <th>Телефон</th>
+                            <th>Рөлдер</th>
+                            <th>Хабарландырулар саны</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="user : ${users}">
+                            <td th:text="${user.id}"></td>
+                            <td th:text="${user.username}"></td>
+                            <td th:text="${user.email}"></td>
+                            <td th:text="${user.fullName ?: '-'}"></td>
+                            <td th:text="${user.phone ?: '-'}"></td>
+                            <td>
+                                <span th:each="role, iterStat : ${user.roles}" 
+                                      th:text="${role.name} + (${iterStat.last} ? '' : ', ')"></span>
+                            </td>
+                            <td th:text="${user.properties.size()}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Жалдау агенттігі. Барлық құқықтар қорғалған.</p>
+        </div>
+    </footer>
+</body>
+</html>
+
